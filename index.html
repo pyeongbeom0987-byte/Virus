@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablet Virus Simulator</title>
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  background:#111;
+  color:white;
+}
+
+#tablet{
+  width:100%;
+  height:100vh;
+  background:#1e1e1e;
+  display:flex;
+  flex-direction:column;
+}
+
+#statusbar{
+  height:40px;
+  background:#000;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 15px;
+  font-size:14px;
+}
+
+#home{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+  padding:20px;
+}
+
+.app{
+  background:#2c2c2c;
+  border-radius:15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:90px;
+  cursor:pointer;
+  transition:0.2s;
+}
+.app:active{
+  transform:scale(0.95);
+}
+
+#popup{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:red;
+  padding:10px 20px;
+  border-radius:10px;
+  display:none;
+}
+
+#ransom{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:black;
+  color:red;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  font-size:20px;
+  text-align:center;
+}
+
+.glitch{
+  animation:shake 0.2s infinite;
+}
+
+@keyframes shake{
+  0%{transform:translate(1px,1px);}
+  25%{transform:translate(-1px,-2px);}
+  50%{transform:translate(-2px,1px);}
+  75%{transform:translate(2px,2px);}
+  100%{transform:translate(1px,-1px);}
+}
+</style>
+</head>
+<body>
+
+<div id="tablet">
+  <div id="statusbar">
+    <span>📶 WiFi</span>
+    <span id="battery">🔋100%</span>
+  </div>
+
+  <div id="home">
+    <div class="app" onclick="downloadVirus()">📥 무료게임.apk</div>
+    <div class="app" onclick="installAntivirus()">🛡 백신 설치</div>
+    <div class="app" onclick="checkStatus()">⚙ 상태 확인</div>
+    <div class="app" onclick="browse()">🌐 브라우저</div>
+    <div class="app" onclick="openMail()">📧 메일</div>
+  </div>
+</div>
+
+<div id="popup"></div>
+
+<div id="ransom">
+  <h1>⚠ 랜섬웨어 감염 ⚠</h1>
+  <p>파일이 암호화되었습니다.</p>
+  <p>지금 백신을 설치하세요!</p>
+</div>
+
+<script>
+
+let infection = 0;
+let battery = 100;
+let security = 50;
+
+function showPopup(text){
+  const popup = document.getElementById("popup");
+  popup.innerText = text;
+  popup.style.display="block";
+  setTimeout(()=> popup.style.display="none",2000);
+}
+
+function updateBattery(){
+  battery--;
+  if(battery<0) battery=0;
+  document.getElementById("battery").innerText="🔋"+battery+"%";
+}
+
+function downloadVirus(){
+  infection += 25;
+  showPopup("⚠ 알 수 없는 앱 설치됨!");
+  checkEffects();
+}
+
+function installAntivirus(){
+  if(battery<10){
+    showPopup("배터리 부족!");
+    return;
+  }
+  infection -= 20;
+  if(infection<0) infection=0;
+  security += 10;
+  showPopup("🛡 바이러스 제거 완료!");
+  document.body.classList.remove("glitch");
+  document.getElementById("ransom").style.display="none";
+}
+
+function checkStatus(){
+  alert("감염도: "+infection+"%\n보안: "+security+"\n배터리: "+battery+"%");
+}
+
+function browse(){
+  if(Math.random()<0.5){
+    infection+=10;
+    showPopup("⚠ 악성 광고 클릭됨!");
+  }else{
+    showPopup("정상 사이트 방문");
+  }
+  checkEffects();
+}
+
+function openMail(){
+  if(Math.random()<0.5){
+    infection+=15;
+    showPopup("📧 피싱 메일 열림!");
+  }else{
+    showPopup("스팸 삭제 완료");
+  }
+  checkEffects();
+}
+
+function checkEffects(){
+  if(infection>=50){
+    document.body.classList.add("glitch");
+  }
+  if(infection>=80){
+    document.getElementById("ransom").style.display="flex";
+  }
+  if(infection>=100){
+    alert("💀 시스템 완전 감염! 게임오버");
+    infection=0;
+    document.body.classList.remove("glitch");
+    document.getElementById("ransom").style.display="none";
+  }
+}
+
+setInterval(()=>{
+  updateBattery();
+  if(infection>0){
+    infection+=2;
+  }
+  checkEffects();
+},4000);
+
+</script>
+
+</body>
+</html>
